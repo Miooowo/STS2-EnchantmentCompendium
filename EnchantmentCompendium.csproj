@@ -1,0 +1,167 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+
+	<PropertyGroup>
+
+		<Version>0.0.1</Version>
+
+		<TargetFramework>net9.0</TargetFramework>
+
+		<ImplicitUsings>true</ImplicitUsings>
+
+		<LangVersion>12.0</LangVersion>
+
+		<Nullable>enable</Nullable>
+
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+		<GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+
+		<Sts2Dir>F:\SteamLibrary\steamapps\common\Slay the Spire 2</Sts2Dir>
+
+		<Sts2DataDir>$(Sts2Dir)\data_sts2_windows_x86_64</Sts2DataDir>
+
+		<GodotPath Condition="'$(GodotPath)' == ''">F:\megadot-4.5.1-m.8-windows-x86_64-llvm-editor-csharp\MegaDot_v4.5.1-stable_mono_win64_console.exe</GodotPath>
+
+	</PropertyGroup>
+
+	<ItemGroup>
+
+		<Reference Include="sts2">
+
+			<HintPath>$(Sts2DataDir)\sts2.dll</HintPath>
+
+			<Private>false</Private>
+
+		</Reference>
+
+		<Reference Include="0Harmony">
+
+			<HintPath>$(Sts2DataDir)\0Harmony.dll</HintPath>
+
+			<Private>false</Private>
+
+		</Reference>
+
+		<Reference Include="Steamworks.NET">
+
+			<HintPath>$(Sts2DataDir)\Steamworks.NET.dll</HintPath>
+
+			<Private>false</Private>
+
+		</Reference>
+
+	</ItemGroup>
+
+	<PropertyGroup>
+		<DeployCompendiumToSts2>false</DeployCompendiumToSts2>
+		<DeployCompendiumToSts2 Condition="'$(Configuration)' == 'Release' Or '$(Configuration)' == 'Debug'">true</DeployCompendiumToSts2>
+		<ExportModPck>true</ExportModPck>
+		<GodotExportExtraArgs>--display-driver headless --audio-driver Dummy</GodotExportExtraArgs>
+		<GithubReleaseDir>$(MSBuildProjectDirectory)\pre-release</GithubReleaseDir>
+		<GithubReleaseZip>$(GithubReleaseDir)\EnchantmentCompendium-$(Version).zip</GithubReleaseZip>
+	</PropertyGroup>
+
+	<Choose>
+		<When Condition="'$(PackGithubRelease)' == '' AND '$(Configuration)' == 'Release'">
+			<PropertyGroup>
+				<PackGithubRelease>true</PackGithubRelease>
+			</PropertyGroup>
+		</When>
+		<When Condition="'$(PackGithubRelease)' == ''">
+			<PropertyGroup>
+				<PackGithubRelease>false</PackGithubRelease>
+			</PropertyGroup>
+		</When>
+	</Choose>
+
+	<Target Name="CopyModToGame" AfterTargets="Build">
+
+		<Warning Text="Sts2Dir 不存在，已跳过复制到游戏目录：$(Sts2Dir)" Condition="!Exists('$(Sts2Dir)')" />
+
+		<Exec Condition="'$(DeployCompendiumToSts2)' == 'true' And '$(ExportModPck)' == 'true' And '$(GodotPath)' != '' And Exists('$(GodotPath)') And Exists('$(Sts2Dir)')"
+
+		      WorkingDirectory="$(MSBuildProjectDirectory)"
+
+		      Command="&quot;$(GodotPath)&quot; --path &quot;$(MSBuildProjectDirectory)&quot; --headless $(GodotExportExtraArgs) --export-pack &quot;Mod PCK (EnchantmentCompendium)&quot; &quot;$(MSBuildProjectDirectory)\EnchantmentCompendium.pck&quot;" />
+
+		<Message Text="已跳过 Mod PCK 无头导出 (ExportModPck=false)。请在 MegaDot 编辑器中用预设「Mod PCK (EnchantmentCompendium)」导出 EnchantmentCompendium.pck，或打开 ExportModPck 后重试。" Importance="high" Condition="'$(DeployCompendiumToSts2)' == 'true' And '$(ExportModPck)' != 'true' And Exists('$(Sts2Dir)')" />
+
+		<Error Text="已配置 GodotPath 且 ExportModPck=true，但未生成 EnchantmentCompendium.pck，请查看 MegaDot 控制台输出；若在无头环境反复崩溃可尝试 /p:ExportModPck=false 并在编辑器中导出 PCK。" Condition="'$(DeployCompendiumToSts2)' == 'true' And '$(ExportModPck)' == 'true' And '$(GodotPath)' != '' And Exists('$(GodotPath)') And Exists('$(Sts2Dir)') And !Exists('$(MSBuildProjectDirectory)\EnchantmentCompendium.pck')" />
+
+		<Warning Text="已设置 GodotPath 但文件不存在，跳过 PCK 导出：$(GodotPath)" Condition="'$(DeployCompendiumToSts2)' == 'true' And '$(GodotPath)' != '' And !Exists('$(GodotPath)')" />
+
+		<Message Text="Copying EnchantmentCompendium to $(Sts2Dir)\mods\$(MSBuildProjectName)\ ..." Importance="high" Condition="'$(DeployCompendiumToSts2)' == 'true' And Exists('$(Sts2Dir)')" />
+
+		<MakeDir Directories="$(Sts2Dir)\mods\$(MSBuildProjectName)\" Condition="'$(DeployCompendiumToSts2)' == 'true' And Exists('$(Sts2Dir)')" />
+
+		<Copy SourceFiles="$(TargetPath)"
+
+		      DestinationFolder="$(Sts2Dir)\mods\$(MSBuildProjectName)\"
+
+		      SkipUnchangedFiles="true"
+
+		      Condition="'$(DeployCompendiumToSts2)' == 'true' And Exists('$(Sts2Dir)')" />
+
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\EnchantmentCompendium.json"
+
+		      DestinationFolder="$(Sts2Dir)\mods\$(MSBuildProjectName)\"
+
+		      SkipUnchangedFiles="true"
+
+		      Condition="'$(DeployCompendiumToSts2)' == 'true' And Exists('$(Sts2Dir)')" />
+
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\EnchantmentCompendium.pck"
+
+		      DestinationFolder="$(Sts2Dir)\mods\$(MSBuildProjectName)\"
+
+		      SkipUnchangedFiles="true"
+
+		      Condition="'$(DeployCompendiumToSts2)' == 'true' And Exists('$(Sts2Dir)') And Exists('$(MSBuildProjectDirectory)\EnchantmentCompendium.pck')" />
+
+	</Target>
+
+	<Target Name="StageGithubRelease" AfterTargets="CopyModToGame">
+
+		<MakeDir Directories="$(GithubReleaseDir)" Condition="'$(PackGithubRelease)' == 'true'" />
+
+		<Copy SourceFiles="$(TargetPath)"
+
+		      DestinationFiles="$(GithubReleaseDir)\EnchantmentCompendium.dll"
+
+		      SkipUnchangedFiles="false"
+
+		      Condition="'$(PackGithubRelease)' == 'true'" />
+
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\EnchantmentCompendium.json"
+
+		      DestinationFolder="$(GithubReleaseDir)"
+
+		      SkipUnchangedFiles="false"
+
+		      Condition="'$(PackGithubRelease)' == 'true' And Exists('$(MSBuildProjectDirectory)\EnchantmentCompendium.json')" />
+
+		<Copy SourceFiles="$(MSBuildProjectDirectory)\EnchantmentCompendium.pck"
+
+		      DestinationFolder="$(GithubReleaseDir)"
+
+		      SkipUnchangedFiles="false"
+
+		      Condition="'$(PackGithubRelease)' == 'true' And Exists('$(MSBuildProjectDirectory)\EnchantmentCompendium.pck')" />
+
+		<Warning Text="PackGithubRelease：未找到 EnchantmentCompendium.pck，已跳过复制到 pre-release/ 与 zip。" Condition="'$(PackGithubRelease)' == 'true' And !Exists('$(MSBuildProjectDirectory)\EnchantmentCompendium.pck')" />
+
+		<Warning Text="PackGithubRelease：未找到 EnchantmentCompendium.json，已跳过复制到 pre-release/ 与 zip。" Condition="'$(PackGithubRelease)' == 'true' And !Exists('$(MSBuildProjectDirectory)\EnchantmentCompendium.json')" />
+
+		<Exec Condition="'$(PackGithubRelease)' == 'true' And Exists('$(GithubReleaseDir)\EnchantmentCompendium.dll') And Exists('$(GithubReleaseDir)\EnchantmentCompendium.json') And Exists('$(GithubReleaseDir)\EnchantmentCompendium.pck')"
+
+		      WorkingDirectory="$(MSBuildProjectDirectory)"
+
+		      Command="powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;$ErrorActionPreference='Stop'; $d='$(GithubReleaseDir)'; $z='$(GithubReleaseZip)'; $fs=@('EnchantmentCompendium.dll','EnchantmentCompendium.json','EnchantmentCompendium.pck') | ForEach-Object { Join-Path $d $_ }; Compress-Archive -LiteralPath $fs -DestinationPath $z -Force&quot;" />
+
+		<Message Text="已写入 GitHub Release 目录：$(GithubReleaseDir)（含 EnchantmentCompendium-$(Version).zip）" Importance="high" Condition="'$(PackGithubRelease)' == 'true' And Exists('$(GithubReleaseZip)')" />
+
+	</Target>
+
+</Project>

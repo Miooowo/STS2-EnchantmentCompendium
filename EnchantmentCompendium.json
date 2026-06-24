@@ -1,0 +1,12 @@
+{
+  "id": "EnchantmentCompendium",
+  "pck_name": "EnchantmentCompendium",
+  "name": "EnchantmentCompendium",
+  "author": "ClockCycas",
+  "description": "附魔图鉴：在主菜单图鉴页浏览游戏中与各模组注册的附魔。",
+  "version": "0.0.1",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": false
+}

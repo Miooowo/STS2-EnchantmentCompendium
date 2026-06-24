@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+*.pck
+
+# GitHub Release 构建产物（由 Release 构建生成，见 csproj 中 PackGithubRelease）
+pre-release/*
+!pre-release/.gitkeep
+!pre-release/RELEASE_NOTES_*.md
