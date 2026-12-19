@@ -37,10 +37,13 @@ internal static class CompendiumEnchantmentBrowserPatch
 		var desc = btn.GetNode<MegaRichTextLabel>("%Description");
 		desc.Text = new LocString("main_menu_ui", "COMPENDIUM_ENCHANT_BROWSER.button.description")
 			.GetFormattedText();
-		var icon = btn.GetNode<TextureRect>("Icon");
-		var iconPath = ImageHelper.GetImagePath(EnchantmentCompendiumConstants.CompendiumCoverImagePath);
-		if (iconPath != null && ResourceLoader.Exists(iconPath, string.Empty))
-			icon.Texture = (Texture2D)(object)PreloadManager.Cache.GetCompressedTexture2D(iconPath);
+		var icon = btn.GetNodeOrNull<TextureRect>("%SubmenuPortrait") ?? btn.GetNodeOrNull<TextureRect>("Icon");
+		if (icon != null)
+		{
+			var iconPath = ImageHelper.GetImagePath(EnchantmentCompendiumConstants.CompendiumCoverImagePath);
+			if (iconPath != null && ResourceLoader.Exists(iconPath, string.Empty))
+				icon.Texture = (Texture2D)(object)PreloadManager.Cache.GetCompressedTexture2D(iconPath);
+		}
 
 		((GodotObject)btn).Connect(
 			NClickableControl.SignalName.Released,
